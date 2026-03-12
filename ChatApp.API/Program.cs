@@ -1,6 +1,6 @@
 using ChatApp.Infrastructure;
 using ChatApp.API.Hubs;
-using Microsoft.EntityFrameworkCore
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
