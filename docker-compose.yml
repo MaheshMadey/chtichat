@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:17
+    container_name: chatapp-db
+    environment:
+      POSTGRES_DB: chatapp
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # .NET Backend API
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: chatapp-api
+    ports:
+      - "5000:5000"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=chatapp;Username=postgres;Password=${DB_PASSWORD:-postgres}
+      - Jwt__Secret=${JWT_SECRET}
+      - Jwt__Issuer=ChatApp
+      - Jwt__Audience=ChatAppUsers
+      - Jwt__ExpirationInMinutes=60
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # React Frontend (optional - typically deployed separately)
+  frontend:
+    image: node:20-alpine
+    container_name: chatapp-frontend
+    working_dir: /app
+    volumes:
+      - ./chatapp-frontend:/app
+      - /app/node_modules
+    ports:
+      - "3000:3000"
+    environment:
+      - VITE_API_URL=http://localhost:5000/api
+    command: sh -c "npm install && npm run build && npx serve -s dist -p 3000"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:

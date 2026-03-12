@@ -1,11 +1,5 @@
-# Deployment files
-.env.production.example
-.env.docker
-DEPLOYMENT.md
-docker-compose.yml
-Dockerfile
-
 # Don't commit these!
 .env.production
 .env
+.env.docker
 appsettings.Production.json
