@@ -20,10 +20,14 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:5173") // Vite dev server
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials(); // Required for SignalR later
+        policy.WithOrigins(
+            "http://localhost:5173",  // Vite dev server (development)
+            "https://chtichat.vercel.app",  // Replace with your actual Vercel URL
+            "https://*.vercel.app"  // Allow all Vercel preview deployments
+        )
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials(); // Required for SignalR
     });
 });
 

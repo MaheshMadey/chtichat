@@ -1,0 +1,17 @@
+# Railway will auto-detect this file
+providers = ["dotnet"]
+
+[phases.setup]
+nixPkgs = ["dotnet-sdk_9"]
+
+[phases.build]
+cmds = [
+  "dotnet restore",
+  "dotnet publish ChatApp.API/ChatApp.API.csproj -c Release -o out"
+]
+
+[phases.deploy]
+cmds = ["cd out && dotnet ChatApp.API.dll"]
+
+[start]
+cmd = "cd out && dotnet ChatApp.API.dll"
