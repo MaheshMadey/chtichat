@@ -1,5 +1,6 @@
 using ChatApp.Infrastructure;
 using ChatApp.API.Hubs;
+using Microsoft.EntityFrameworkCore
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -46,6 +47,26 @@ builder.Services.AddSignalR();
 // 2. BUILD THE APP (seals the DI container)
 // ──────────────────────────────────────────────
 var app = builder.Build();
+
+
+// ──────────────────────────────────────────────
+// 2.5 AUTO-RUN DATABASE MIGRATIONS (Production)
+// ──────────────────────────────────────────────
+// This automatically applies pending migrations on startup
+// so you don't need shell access on free hosting tiers
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<ChatApp.Infrastructure.Data.ChatDbContext>();
+    try
+    {
+        dbContext.Database.Migrate();
+        Console.WriteLine("✅ Database migrations applied successfully");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"❌ Migration failed: {ex.Message}");
+    }
+}
 
 // ──────────────────────────────────────────────
 // 3. MIDDLEWARE PIPELINE (order matters!)
